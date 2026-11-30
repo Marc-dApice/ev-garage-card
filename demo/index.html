@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
     <title>EV Garage Card · Visual prototype</title>
-    <link rel="stylesheet" href="/demo/style.css" />
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <header class="page-header">
@@ -22,7 +22,14 @@
 
     <main>
       <section class="preview" aria-label="Card preview">
-        <ev-garage-card id="garage-card"></ev-garage-card>
+        <ev-garage-card id="garage-card">
+          <p>
+            If the garage preview is missing, open the generated
+            <code>demo-dist/demo/index.html</code> in your browser or run
+            <code>npm run dev</code> and visit
+            <a href="http://localhost:4173/demo/">localhost:4173/demo/</a>.
+          </p>
+        </ev-garage-card>
       </section>
 
       <aside class="controls" aria-label="Simulated Home Assistant telemetry">
@@ -137,6 +144,6 @@
       </aside>
     </main>
 
-    <script type="module" src="/demo/main.ts"></script>
+    <script type="module" src="./main.ts"></script>
   </body>
 </html>

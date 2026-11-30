@@ -16,14 +16,14 @@ EV Garage Card is a standalone, manufacturer-independent Home Assistant dashboar
 - Responsive metric rail and reduced-motion/visibility handling.
 - Interactive demo using simulated Home Assistant-style telemetry.
 
-Run it locally:
+Build a preview you can double-click and open offline.
 
 ```bash
-npm install
-npm run dev
+npm ci
+npm run build:demo
 ```
 
-Open `http://localhost:4173/demo/`. Production and demo builds are generated with `npm run build`.
+Open `demo-dist/demo/index.html` in your browser. For live reloading while editing, run `npm run dev` and visit [localhost:4173/demo/](http://localhost:4173/demo/). Run `npm run build` to generate both the card bundle and the demo.
 
 ## Planned Home Assistant configuration
 

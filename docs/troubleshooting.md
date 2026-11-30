@@ -2,7 +2,9 @@
 
 ## Demo is blank
 
-Run `npm install` and `npm run dev`, then use the printed local URL ending in `/demo/`. Do not open the HTML file directly.
+If you see plain controls with no garage, check which file you opened. The source template at `demo/index.html` depends on Vite to load the production card.
+
+Open the generated `demo-dist/demo/index.html` in your browser for the standalone preview. Rebuild it with `npm run build:demo` after installing dependencies with `npm ci`. For the live development preview, run `npm run dev` and visit [localhost:4173/demo/](http://localhost:4173/demo/).
 
 ## Animations do not move
 

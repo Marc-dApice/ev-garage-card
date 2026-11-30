@@ -13,7 +13,7 @@ Status: **done** means implemented and locally verified where evidence exists; *
 | Three attributed source paths                   |     1 | done                         | energy/rendering modules           |
 | Required 11/7/4/5/4/2 example                   |   1–2 | done                         | energy unit tests                  |
 | Configurable metric ordering                    |     1 | done                         | `metrics` config and card renderer |
-| Interactive production-component demo           |     1 | done                         | `demo`                             |
+| Interactive production-component demo           |     1 | done                         | `demo`, offline Playwright test    |
 | Responsive desktop/mobile layout                |     1 | done                         | container CSS and Playwright test  |
 | Animation visibility and reduced motion         |     1 | done                         | card lifecycle and CSS             |
 | Entity/attribute resolution                     |     2 | later                        | —                                  |

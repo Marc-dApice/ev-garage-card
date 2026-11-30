@@ -18,6 +18,7 @@
 
 - Production custom element, original SVG/CSS scene, profiles, SOC, cables, sources and metrics implemented.
 - Standalone interactive simulator implemented with synthetic telemetry.
+- The generated demo opens as a single offline HTML file. Playwright exercises its controls from disk.
 - Unit and browser tests implemented; results are recorded in the stage handoff.
 - Desktop and mobile screenshots produced in `docs/screenshots`.
 - Material deviations from the approved reference recorded in `docs/visual-comparison.md`.
@@ -26,7 +27,7 @@
 ## Local verification evidence
 
 - `npm run check`: passed formatting, ESLint, strict TypeScript, 20 unit tests and both production builds.
-- `npm run test:browser`: 9 passed across Chromium desktop/mobile; 1 intentional desktop skip for a mobile-only assertion; no console errors.
+- `npm run test:browser` passed 11 Chromium desktop and mobile tests, including both offline preview checks. The mobile-only assertion was skipped on desktop. No browser console errors were reported.
 - `npm audit --audit-level=high`: 0 vulnerabilities.
 - Targeted secret-pattern scan: no matches.
 - Production ESM bundle: 54.54 kB, 16.55 kB gzip (local build; generated output is ignored until release packaging).

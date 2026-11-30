@@ -6,3 +6,4 @@
 4. Browser tests run in a standalone shell, not the Home Assistant frontend. Sections, Masonry, Panel and companion-app claims require the Stage 3 pilot.
 5. Energy attribution is implemented and tested, but configuration for alternate sign conventions is not yet connected to the card schema.
 6. No public licence has been granted; publication is prohibited until the owner approves a licence.
+7. The source demo template requires Vite. Open the generated `demo-dist/demo/index.html` for the offline preview.
