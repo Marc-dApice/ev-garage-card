@@ -23,14 +23,15 @@
 - Desktop and mobile screenshots produced in `docs/screenshots`.
 - Material deviations from the approved reference recorded in `docs/visual-comparison.md`.
 - Milestone commit: `2a03c16` (`feat: add stage 1 EV garage visual prototype`).
+- The owner authorized publishing the Stage 1 preview on GitHub so it can be downloaded as a HACS custom Dashboard repository. The default branch includes the generated card bundle.
 
 ## Local verification evidence
 
 - `npm run check`: passed formatting, ESLint, strict TypeScript, 20 unit tests and both production builds.
-- `npm run test:browser` passed 11 Chromium desktop and mobile tests, including both offline preview checks. The mobile-only assertion was skipped on desktop. No browser console errors were reported.
+- `npm run test:browser` passed 13 Chromium desktop and mobile tests, including the offline preview and a standalone smoke test of the built HACS resource. The mobile-only assertion was skipped on desktop. No browser console errors were reported.
 - `npm audit --audit-level=high`: 0 vulnerabilities.
 - Targeted secret-pattern scan: no matches.
-- Production ESM bundle: 54.54 kB, 16.55 kB gzip (local build; generated output is ignored until release packaging).
+- The Stage 1 preview tracks the built `dist/ev-garage-card.js` so HACS can download it from the default branch.
 
 ## Gate
 

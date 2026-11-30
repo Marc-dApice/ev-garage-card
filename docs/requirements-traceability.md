@@ -20,5 +20,5 @@ Status: **done** means implemented and locally verified where evidence exists; *
 | Geographic location and stale handling          |     2 | later                        | —                                  |
 | Complete visual entity-selector editor          |     2 | later                        | —                                  |
 | Actual Home Assistant pilot                     |     3 | later                        | —                                  |
-| HACS/release/security validation                |     4 | later                        | current layout prepared only       |
+| HACS/release/security validation                |     4 | later                        | Stage 1 download bundle available  |
 | Public repository and v0.1.0 release            |     5 | blocked by explicit approval | —                                  |

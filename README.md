@@ -2,7 +2,7 @@
 
 EV Garage Card is a standalone, manufacturer-independent Home Assistant dashboard card that presents an EV, charger and attributed charging-energy sources in a premium bird's-eye garage view.
 
-> **Project status:** Stage 1 visual prototype. The appearance and standalone simulator are ready for owner review. Home Assistant entity integration, the complete graphical editor, pilot installation and public release are deliberately gated behind later stages.
+> **Project status:** Public Stage 1 preview for dashboard testing. The card uses sample telemetry. Live Home Assistant entities and the full editor are planned for Stage 2.
 
 ![Stage 1 desktop prototype](docs/screenshots/prototype-desktop.png)
 
@@ -24,6 +24,10 @@ npm run build:demo
 ```
 
 Open `demo-dist/demo/index.html` in your browser. For live reloading while editing, run `npm run dev` and visit [localhost:4173/demo/](http://localhost:4173/demo/). Run `npm run build` to generate both the card bundle and the demo.
+
+## Try it in Home Assistant
+
+Add `https://github.com/Marc-dApice/ev-garage-card` to HACS as a custom **Dashboard** repository, download **EV Garage Card**, and add a Manual card with `type: custom:ev-garage-card` on a test dashboard. See the [installation guide](docs/installation.md) for resource setup and removal.
 
 ## Planned Home Assistant configuration
 
@@ -61,4 +65,4 @@ See [project status](docs/development-progress.md), [architecture](docs/architec
 
 This is an independent community project. It is not affiliated with or endorsed by Home Assistant, BYD, SolaX or EVChargo. Built-in graphical assets are original project SVG/CSS artwork; see [asset provenance](docs/asset-provenance.md).
 
-The requested MIT licence remains an owner approval item. Until that approval and a `LICENSE` file are present, this pre-release workspace is marked `UNLICENSED` and must not be published or redistributed.
+The proposed MIT licence for the project is pending owner approval. The bundled Lit runtime carries its BSD-3-Clause notice in the JavaScript bundle.

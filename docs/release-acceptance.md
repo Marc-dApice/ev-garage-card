@@ -1,6 +1,6 @@
 # Release acceptance criteria
 
-Public release remains unapproved. Before `v0.1.0`:
+The owner authorized a public Stage 1 branch preview for HACS testing. The following criteria apply to the planned `v0.1.0` release.
 
 - Stage 1 visual acceptance recorded.
 - Stage 2 entity, location, editor and dynamic-state acceptance complete.

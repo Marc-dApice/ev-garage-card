@@ -1,5 +1,6 @@
 node_modules/
-dist/
+dist/*
+!dist/ev-garage-card.js
 demo-dist/
 playwright-report/
 test-results/
