@@ -8,7 +8,7 @@ EV Garage Card is a standalone, manufacturer-independent Home Assistant dashboar
 
 ## Current prototype
 
-- Original SVG garage, vehicle and charger artwork; no manufacturer marketing assets.
+- SVG garage and charger artwork with a photorealistic vehicle cutout derived from the design reference.
 - Right-to-left SOC indicator with interpolated red → orange → yellow → yellow-green → green state color.
 - Deterministic, scalable supply and charger cable paths.
 - Charging, idle, paused, fault, unplugged and vehicle-away visual states.

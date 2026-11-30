@@ -1,14 +1,29 @@
 import { svg } from "lit";
+import type { NormalizedPoint, VehicleProfile } from "../profiles/types";
 import type { ChargeState } from "../types/config";
 import { socColor, socGeometry } from "./soc";
+
+export const vehicleOrigin = { x: 216, y: 139 };
+const baseSize = { width: 620, height: 270 };
+
+export function getVehicleArtwork(
+  profile: VehicleProfile,
+  customImage?: string,
+) {
+  if (customImage) return { image: customImage, ...baseSize };
+  if (profile.asset === "builtin-svg") return baseSize;
+
+  const { width, height } = profile.imageDimensions;
+  const scale = Math.min(baseSize.width / width, 286 / height);
+  return { image: profile.asset, width: width * scale, height: height * scale };
+}
 
 interface VehicleRenderOptions {
   name: string;
   soc: number | null;
   chargeState: ChargeState;
-  customImage?: string;
-  portX: number;
-  portY: number;
+  artwork: { image?: string; width: number; height: number };
+  port: NormalizedPoint;
 }
 
 const statusLabel = (state: ChargeState): string => {
@@ -26,22 +41,21 @@ export const renderVehicle = ({
   name,
   soc,
   chargeState,
-  customImage,
-  portX,
-  portY,
+  artwork,
+  port,
 }: VehicleRenderOptions) => {
   const geometry = socGeometry(soc ?? 0, 254, 300);
   const color = socColor(soc ?? 0);
   const status = statusLabel(chargeState);
-  const portLocalX = Math.max(0, Math.min(1, portX)) * 620;
-  const portLocalY = Math.max(0, Math.min(1, portY)) * 270;
+  const { image, width, height } = artwork;
+  const overlayTransform = `scale(${width / baseSize.width} ${height / baseSize.height})`;
 
   return svg`
-    <g class="vehicle" data-testid="vehicle" transform="translate(216 139)">
-      <ellipse class="vehicle-shadow" cx="315" cy="142" rx="300" ry="118"></ellipse>
+    <g class="vehicle" data-testid="vehicle" transform=${`translate(${vehicleOrigin.x} ${vehicleOrigin.y})`}>
+      <ellipse class="vehicle-shadow" cx=${width / 2} cy=${height * 0.53} rx=${width * 0.48} ry=${height * 0.44}></ellipse>
       ${
-        customImage
-          ? svg`<image href=${customImage} x="0" y="0" width="620" height="270" preserveAspectRatio="xMidYMid meet"></image>`
+        image
+          ? svg`<image data-testid="vehicle-artwork" href=${image} x="0" y="0" width=${width} height=${height} preserveAspectRatio="xMidYMid meet"></image>`
           : svg`
             <path class="car-body" d="M130 17C82 20 43 41 21 82C7 108 5 155 18 184C39 229 81 251 136 254L521 247C574 244 600 221 607 181L615 95C610 52 581 28 532 23Z"></path>
             <path class="car-bonnet" d="M127 30C86 34 55 51 37 85C25 107 24 155 36 180C53 211 83 229 126 237L183 223C169 177 169 91 187 48Z"></path>
@@ -62,7 +76,7 @@ export const renderVehicle = ({
           `
       }
 
-      <g class="vehicle-overlay" aria-label=${`${name}, ${soc == null ? "state of charge unavailable" : `${soc}%`}, ${status}`}>
+      <g class="vehicle-overlay" transform=${overlayTransform} aria-label=${`${name}, ${soc == null ? "state of charge unavailable" : `${soc}%`}, ${status}`}>
         <text class="vehicle-name" x="404" y="98" text-anchor="middle">${name}</text>
         <text class="soc-number" x="351" y="151" text-anchor="end" fill=${color}>${soc == null ? "—" : `${soc}%`}</text>
         <line class="soc-separator" x1="371" x2="371" y1="117" y2="153"></line>
@@ -97,7 +111,7 @@ export const renderVehicle = ({
         }
       </g>
 
-      <g class=${`charge-port state-${chargeState}`} data-testid="charge-port" transform=${`translate(${portLocalX} ${portLocalY})`}>
+      <g class=${`charge-port state-${chargeState}`} data-testid="charge-port" transform=${`translate(${port.x} ${port.y})`}>
         <circle class="port-glow" r="14"></circle>
         <circle class="port-ring" r="9"></circle>
         <circle class="port-core" r="4"></circle>

@@ -34,5 +34,10 @@ test("the HACS bundle renders sample telemetry with a minimal dashboard configur
   );
   await page.goto("/dashboard-preview");
   await expect(page.getByTestId("soc-fill")).toHaveAttribute("data-soc", "62");
+  const artwork = page.getByTestId("vehicle-artwork");
+  await expect(artwork).toBeVisible();
+  expect(
+    (await artwork.getAttribute("href"))?.startsWith("data:image/webp;base64,"),
+  ).toBe(true);
   expect(errors).toEqual([]);
 });

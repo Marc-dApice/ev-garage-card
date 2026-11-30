@@ -1,4 +1,5 @@
 import { LitElement, css, html, nothing } from "lit";
+import { getVehicleProfile } from "../profiles/vehicles";
 import type { EvGarageCardConfig } from "../types/config";
 import type { HomeAssistant } from "../types/home-assistant";
 
@@ -53,7 +54,7 @@ export class EvGarageCardEditor extends LitElement {
       /></label>
       <label
         >Vehicle name<input
-          .value=${this._config.vehicle?.name ?? "BYD Sealion 7 Performance"}
+          .value=${this._config.vehicle?.name ?? getVehicleProfile(this._config.vehicle?.profile).name}
           @input=${(event: InputEvent) => this.updateField("vehicle.name", (event.target as HTMLInputElement).value)}
       /></label>
       <label

@@ -20,9 +20,11 @@ Solar serves non-EV load first; battery discharge and grid import are then alloc
 
 ## ADR-004 — Original stylized vehicle artwork for Stage 1
 
-**Status:** accepted for prototype, 2026-11-30
+**Status:** superseded for the default vehicle profile, 2026-12-01
 
 Use original SVG shapes inspired by the approved composition rather than manufacturer imagery. A profile can later point to a user-supplied local image. Brand marks are not reproduced.
+
+The owner subsequently chose the photorealistic reference treatment for the default profile. Embed a transparent raster cutout derived from that reference. Keep the SVG artwork for the generic profile and draw the charging port, cable and telemetry independently.
 
 ## ADR-005 — Licence remains gated
 

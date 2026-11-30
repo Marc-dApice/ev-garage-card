@@ -24,6 +24,7 @@
 - Material deviations from the approved reference recorded in `docs/visual-comparison.md`.
 - Milestone commit: `2a03c16` (`feat: add stage 1 EV garage visual prototype`).
 - The owner authorized publishing the Stage 1 preview on GitHub so it can be downloaded as a HACS custom Dashboard repository. The default branch includes the generated card bundle.
+- The owner requested restoring the reference car's photorealistic appearance. The visual revision embeds a transparent cutout in the default vehicle profile and retains separate charging graphics and status overlays.
 
 ## Local verification evidence
 

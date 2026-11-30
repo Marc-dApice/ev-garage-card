@@ -1,15 +1,17 @@
 import { svg } from "lit";
 import type { AttributionResult } from "../energy/attribution";
+import type { VehicleProfile } from "../profiles/types";
 import type { DemoTelemetry, EvGarageCardConfig } from "../types/config";
 import { renderCharger } from "./charger";
 import { sourceIcon } from "./icons";
-import { renderVehicle } from "./vehicle";
+import { getVehicleArtwork, renderVehicle, vehicleOrigin } from "./vehicle";
 
 interface GarageRenderOptions {
   state: DemoTelemetry;
   attribution: AttributionResult;
   config: EvGarageCardConfig;
   vehicleName: string;
+  vehicleProfile: VehicleProfile;
 }
 
 const formatKw = (value: number): string => `${value.toFixed(1)} kW`;
@@ -43,12 +45,20 @@ export const renderGarage = ({
   attribution,
   config,
   vehicleName,
+  vehicleProfile,
 }: GarageRenderOptions) => {
-  const portX = config.vehicle?.port_x ?? 0.88;
-  const portY = config.vehicle?.port_y ?? 0.2;
-  const absolutePortX = 216 + portX * 620;
-  const absolutePortY = 139 + portY * 270;
-  const cablePath = `M519 106 C520 143 560 152 620 152 C705 152 ${absolutePortX - 22} ${absolutePortY - 45} ${absolutePortX} ${absolutePortY}`;
+  const customImage = config.vehicle?.image;
+  const artwork = getVehicleArtwork(vehicleProfile, customImage);
+  const defaultPort = customImage
+    ? { x: 0.88, y: 0.2 }
+    : vehicleProfile.chargingPort;
+  const port = {
+    x: (config.vehicle?.port_x ?? defaultPort.x) * artwork.width,
+    y: (config.vehicle?.port_y ?? defaultPort.y) * artwork.height,
+  };
+  const absolutePortX = vehicleOrigin.x + port.x;
+  const absolutePortY = vehicleOrigin.y + port.y;
+  const cablePath = `M519 106 C520 143 560 152 620 152 C705 152 ${absolutePortX - 9} ${absolutePortY - 52} ${absolutePortX} ${absolutePortY}`;
   const powerRatio =
     state.maxPowerKw > 0
       ? Math.min(1, Math.max(0, state.chargingPowerKw / state.maxPowerKw))
@@ -145,20 +155,14 @@ export const renderGarage = ({
 
         ${renderCharger()}
 
-        <g class=${`vehicle-cable ${cableClass(state)}`} data-testid="vehicle-cable">
-          <path class="vehicle-cable-base" d=${cablePath}></path>
-          <path class="vehicle-cable-flow" d=${cablePath} style=${`--cable-duration:${cableDuration}s`}></path>
-        </g>
-
         ${
           state.present
             ? renderVehicle({
                 name: vehicleName,
                 soc: state.soc,
                 chargeState: state.chargeState,
-                customImage: config.vehicle?.image,
-                portX,
-                portY,
+                artwork,
+                port,
               })
             : svg`
               <g class="empty-garage" data-testid="empty-garage">
@@ -167,6 +171,11 @@ export const renderGarage = ({
               </g>
             `
         }
+
+        <g class=${`vehicle-cable ${cableClass(state)}`} data-testid="vehicle-cable">
+          <path class="vehicle-cable-base" d=${cablePath}></path>
+          <path class="vehicle-cable-flow" d=${cablePath} style=${`--cable-duration:${cableDuration}s`}></path>
+        </g>
 
         ${attribution.stale ? svg`<text class="stale-badge" x="25" y="402">STALE ENERGY DATA</text>` : ""}
       </g>

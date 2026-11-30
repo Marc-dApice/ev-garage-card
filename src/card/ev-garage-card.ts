@@ -1,6 +1,7 @@
 import { LitElement, html, nothing, type TemplateResult } from "lit";
 import { attributeEvEnergy } from "../energy/attribution";
 import "../editor/ev-garage-card-editor";
+import { getVehicleProfile } from "../profiles/vehicles";
 import { renderGarage } from "../rendering/garage";
 import { cardStyles } from "../styles/card-styles";
 import {
@@ -48,13 +49,14 @@ export class EvGarageCard extends LitElement {
   }
 
   static getStubConfig(): EvGarageCardConfig {
+    const vehicle = getVehicleProfile();
     return {
       type: "custom:ev-garage-card",
       title: "EV Garage",
       vehicle: {
-        profile: "byd-sealion-7-performance",
-        name: "BYD Sealion 7 Performance",
-        battery_capacity_kwh: 82.5,
+        profile: vehicle.id,
+        name: vehicle.name,
+        battery_capacity_kwh: vehicle.usableBatteryCapacityKwh,
       },
       charger: { profile: "generic-wall-charger", max_power_kw: 7 },
       appearance: {
@@ -146,7 +148,10 @@ export class EvGarageCard extends LitElement {
     );
   }
 
-  private metrics(state: DemoTelemetry): MetricDefinition[] {
+  private metrics(
+    state: DemoTelemetry,
+    vehicleName: string,
+  ): MetricDefinition[] {
     const socValue =
       state.soc == null || state.unavailable.includes("soc")
         ? "Unavailable"
@@ -158,7 +163,7 @@ export class EvGarageCard extends LitElement {
       {
         key: "vehicle",
         label: "Vehicle",
-        value: this._config?.vehicle?.name ?? "BYD Sealion 7 Performance",
+        value: vehicleName,
         icon: "◇",
       },
       {
@@ -287,17 +292,17 @@ export class EvGarageCard extends LitElement {
       batteryDischargePositive: true,
       gridImportPositive: true,
     });
+    const vehicleProfile = getVehicleProfile(this._config.vehicle?.profile);
+    const vehicleName = this._config.vehicle?.name ?? vehicleProfile.name;
     const requested = this._config.metrics ?? DEFAULT_METRICS;
-    const available = this.metrics(state);
+    const available = this.metrics(state, vehicleName);
     const visibleMetrics = requested
       .map((key) => available.find((metric) => metric.key === key))
       .filter((metric): metric is MetricDefinition => Boolean(metric));
-    const vehicleName =
-      this._config.vehicle?.name ?? "BYD Sealion 7 Performance";
 
     return html`
       <article class="card" aria-label=${this._config.title ?? "EV Garage"}>
-        ${renderGarage({ state, attribution, config: this._config, vehicleName })}
+        ${renderGarage({ state, attribution, config: this._config, vehicleName, vehicleProfile })}
         ${
           this._config.appearance?.show_metric_tiles === false
             ? nothing

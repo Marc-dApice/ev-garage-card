@@ -17,6 +17,7 @@ test("renders the 62% active charging prototype", async ({ page }) => {
   await page.goto("/demo/?scenario=combined&motion=off");
   const fill = page.locator('ev-garage-card [data-testid="soc-fill"]');
   await expect(fill).toHaveAttribute("data-soc", "62");
+  await expect(page.getByTestId("vehicle-artwork")).toBeVisible();
   await expect(
     page.locator('ev-garage-card [data-source="solar"] .source-value'),
   ).toHaveText("1.0 kW");
@@ -35,15 +36,32 @@ test("keeps the cable attached to deterministic connection points", async ({
   page,
 }) => {
   await page.goto("/demo/?scenario=combined&motion=off");
-  const cablePath = await page
-    .locator('ev-garage-card [data-testid="vehicle-cable"] .vehicle-cable-base')
-    .getAttribute("d");
-  const portTransform = await page
-    .locator('ev-garage-card [data-testid="charge-port"]')
-    .getAttribute("transform");
-  expect(cablePath).toContain("M519 106");
-  expect(cablePath).toContain("761.6 193");
-  expect(portTransform).toBe("translate(545.6 54)");
+  const attachment = await page
+    .getByTestId("vehicle-cable")
+    .evaluate((group) => {
+      const path = group.querySelector<SVGPathElement>(".vehicle-cable-base")!;
+      const scene = path.ownerSVGElement!;
+      const port = scene.querySelector<SVGGElement>(
+        '[data-testid="charge-port"]',
+      )!;
+      const start = path.getPointAtLength(0);
+      const end = path.getPointAtLength(path.getTotalLength());
+      const cableMatrix = path.getScreenCTM();
+      const portMatrix = port.getScreenCTM();
+      if (!cableMatrix || !portMatrix)
+        throw new Error("SVG attachment is unavailable");
+      const cableScreen = end.matrixTransform(cableMatrix);
+      const portScreen = new DOMPoint().matrixTransform(portMatrix);
+      return {
+        start: { x: start.x, y: start.y },
+        gap: Math.hypot(
+          cableScreen.x - portScreen.x,
+          cableScreen.y - portScreen.y,
+        ),
+      };
+    });
+  expect(attachment.start).toEqual({ x: 519, y: 106 });
+  expect(attachment.gap).toBeLessThan(0.1);
 });
 
 test("hides vehicle and connected cable when away", async ({ page }) => {
