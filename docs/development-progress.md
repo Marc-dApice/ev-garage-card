@@ -10,6 +10,7 @@
 - Current official Home Assistant custom-card and HACS Dashboard requirements were reviewed.
 - Architecture, schema direction, test strategy, traceability and decisions were recorded.
 - Release strategy: reproducible ESM bundle in `dist/ev-garage-card.js`, GitHub release asset, HACS custom repository first, default-catalogue submission only after release acceptance.
+- Milestone commit: `57dee7c` (`chore: establish project architecture and quality gates`).
 
 ## Stage 1 — Visual prototype
 
@@ -20,6 +21,15 @@
 - Unit and browser tests implemented; results are recorded in the stage handoff.
 - Desktop and mobile screenshots produced in `docs/screenshots`.
 - Material deviations from the approved reference recorded in `docs/visual-comparison.md`.
+- Milestone commit: `2a03c16` (`feat: add stage 1 EV garage visual prototype`).
+
+## Local verification evidence
+
+- `npm run check`: passed formatting, ESLint, strict TypeScript, 20 unit tests and both production builds.
+- `npm run test:browser`: 9 passed across Chromium desktop/mobile; 1 intentional desktop skip for a mobile-only assertion; no console errors.
+- `npm audit --audit-level=high`: 0 vulnerabilities.
+- Targeted secret-pattern scan: no matches.
+- Production ESM bundle: 54.54 kB, 16.55 kB gzip (local build; generated output is ignored until release packaging).
 
 ## Gate
 
