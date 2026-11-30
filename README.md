@@ -1,0 +1,64 @@
+# EV Garage Card
+
+EV Garage Card is a standalone, manufacturer-independent Home Assistant dashboard card that presents an EV, charger and attributed charging-energy sources in a premium bird's-eye garage view.
+
+> **Project status:** Stage 1 visual prototype. The appearance and standalone simulator are ready for owner review. Home Assistant entity integration, the complete graphical editor, pilot installation and public release are deliberately gated behind later stages.
+
+![Stage 1 desktop prototype](docs/screenshots/prototype-desktop.png)
+
+## Current prototype
+
+- Original SVG garage, vehicle and charger artwork; no manufacturer marketing assets.
+- Right-to-left SOC indicator with interpolated red → orange → yellow → yellow-green → green state color.
+- Deterministic, scalable supply and charger cable paths.
+- Charging, idle, paused, fault, unplugged and vehicle-away visual states.
+- Pure incremental-load energy attribution with discrepancy reporting.
+- Responsive metric rail and reduced-motion/visibility handling.
+- Interactive demo using simulated Home Assistant-style telemetry.
+
+Run it locally:
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:4173/demo/`. Production and demo builds are generated with `npm run build`.
+
+## Planned Home Assistant configuration
+
+```yaml
+type: custom:ev-garage-card
+title: EV Garage
+vehicle:
+  profile: byd-sealion-7-performance
+  name: BYD Sealion 7 Performance
+  battery_capacity_kwh: 82.5
+charger:
+  profile: generic-wall-charger
+  max_power_kw: 7
+entities:
+  vehicle_soc: sensor.demo_ev_soc
+  vehicle_location: device_tracker.demo_ev
+  plugged_in: binary_sensor.demo_ev_connected
+  charging_status: sensor.demo_ev_charge_state
+  charging_power: sensor.demo_ev_charge_power
+```
+
+The entity names above are fictitious. Entity resolution is a Stage 2 deliverable and this example is not yet a pilot-installation claim.
+
+## Verification
+
+```bash
+npm run check
+npx playwright install chromium
+npm run test:browser
+```
+
+See [project status](docs/development-progress.md), [architecture](docs/architecture.md), [visual comparison](docs/visual-comparison.md), and [known issues](docs/known-issues.md).
+
+## Independence and licensing
+
+This is an independent community project. It is not affiliated with or endorsed by Home Assistant, BYD, SolaX or EVChargo. Built-in graphical assets are original project SVG/CSS artwork; see [asset provenance](docs/asset-provenance.md).
+
+The requested MIT licence remains an owner approval item. Until that approval and a `LICENSE` file are present, this pre-release workspace is marked `UNLICENSED` and must not be published or redistributed.
