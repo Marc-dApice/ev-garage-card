@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>EV Garage Card · Visual prototype</title>
+    <link rel="stylesheet" href="/demo/style.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">STAGE 1 VISUAL PROTOTYPE</span>
+        <h1>EV Garage Card</h1>
+        <p>
+          Interactive simulated telemetry · the demo renders the production
+          custom element.
+        </p>
+      </div>
+      <span class="version">v0.1.0-dev</span>
+    </header>
+
+    <main>
+      <section class="preview" aria-label="Card preview">
+        <ev-garage-card id="garage-card"></ev-garage-card>
+      </section>
+
+      <aside class="controls" aria-label="Simulated Home Assistant telemetry">
+        <div class="control-heading">
+          <div>
+            <span class="eyebrow">SIMULATOR</span>
+            <h2>Telemetry controls</h2>
+          </div>
+          <button id="advance" type="button">Advance +0.1%</button>
+        </div>
+        <form id="telemetry-form">
+          <label
+            >SOC <output id="soc-output">62%</output
+            ><input
+              data-key="soc"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="62"
+          /></label>
+          <label
+            >Vehicle presence<select data-key="present">
+              <option value="true">At configured zone</option>
+              <option value="false">Away</option>
+            </select></label
+          >
+          <label
+            >Plug status<select data-key="pluggedIn">
+              <option value="true">Plugged in</option>
+              <option value="false">Unplugged</option>
+            </select></label
+          >
+          <label
+            >Charging state<select data-key="chargeState">
+              <option value="charging">Charging</option>
+              <option value="idle">Connected / idle</option>
+              <option value="paused">Paused</option>
+              <option value="fault">Fault</option>
+              <option value="unknown">Unknown</option>
+            </select></label
+          >
+          <label
+            >Charging power (kW)<input
+              data-key="chargingPowerKw"
+              type="number"
+              min="0"
+              max="50"
+              step="0.1"
+              value="7"
+          /></label>
+          <label
+            >Charger capacity (kW)<input
+              data-key="maxPowerKw"
+              type="number"
+              min="0"
+              max="50"
+              step="0.1"
+              value="7"
+          /></label>
+          <label
+            >Solar generation (kW)<input
+              data-key="solarGenerationKw"
+              type="number"
+              min="0"
+              max="50"
+              step="0.1"
+              value="5"
+          /></label>
+          <label
+            >Battery discharge (kW)<input
+              data-key="batteryDischargeKw"
+              type="number"
+              min="-50"
+              max="50"
+              step="0.1"
+              value="4"
+          /></label>
+          <label
+            >Grid import (kW)<input
+              data-key="gridImportKw"
+              type="number"
+              min="-50"
+              max="50"
+              step="0.1"
+              value="2"
+          /></label>
+          <label
+            >House load (kW)<input
+              data-key="houseLoadKw"
+              type="number"
+              min="0"
+              max="100"
+              step="0.1"
+              value="11"
+          /></label>
+          <label
+            >Demand window<select data-key="demandWindow">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select></label
+          >
+          <label
+            >Unavailable telemetry<select id="unavailable">
+              <option value="">None</option>
+              <option value="soc">State of charge</option>
+              <option value="power">Charging power</option>
+              <option value="location">Vehicle location</option>
+            </select></label
+          >
+        </form>
+      </aside>
+    </main>
+
+    <script type="module" src="/demo/main.ts"></script>
+  </body>
+</html>
