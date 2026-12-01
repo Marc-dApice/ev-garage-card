@@ -1,6 +1,11 @@
 import { LitElement, css, html, nothing } from "lit";
+import { entityReference } from "../entities/entity-state";
 import { getVehicleProfile } from "../profiles/vehicles";
-import type { EvGarageCardConfig } from "../types/config";
+import {
+  entityLabels,
+  type EntityKey,
+  type EvGarageCardConfig,
+} from "../types/config";
 import type { HomeAssistant } from "../types/home-assistant";
 
 export class EvGarageCardEditor extends LitElement {
@@ -31,6 +36,10 @@ export class EvGarageCardEditor extends LitElement {
         max_power_kw: Math.max(0, Number(value) || 0),
       };
     }
+    this.publishConfig(next);
+  }
+
+  private publishConfig(next: EvGarageCardConfig): void {
     this._config = next;
     this.dispatchEvent(
       new CustomEvent("config-changed", {
@@ -41,17 +50,92 @@ export class EvGarageCardEditor extends LitElement {
     );
   }
 
+  private updateEntity(
+    key: EntityKey,
+    field: "entity" | "attribute",
+    value: string,
+  ): void {
+    if (!this._config) return;
+    const next = structuredClone(this._config);
+    const entities = (next.entities ??= {});
+    const original = entities[key];
+    const reference = entityReference(original) ?? { entity: "" };
+    if (field === "entity") reference.entity = value.trim();
+    else if (value.trim()) reference.attribute = value.trim();
+    else delete reference.attribute;
+    if (!reference.entity) delete entities[key];
+    else
+      entities[key] =
+        (original && typeof original === "object") || reference.attribute
+          ? reference
+          : reference.entity;
+    this.publishConfig(next);
+  }
+
+  private renderEntity(key: EntityKey) {
+    const label = entityLabels[key];
+    const reference = entityReference(this._config?.entities?.[key]);
+    const entity = reference?.entity ?? "";
+    return html`<div class="entity-fields">
+      <label
+        >${label}
+        ${
+          this.hass && customElements.get("ha-selector")
+            ? html`<ha-selector
+                aria-label=${label}
+                .hass=${this.hass}
+                .selector=${{ entity: {} }}
+                .value=${entity || undefined}
+                @value-changed=${(event: CustomEvent<{ value?: string }>) => {
+                  event.stopPropagation();
+                  this.updateEntity(key, "entity", event.detail.value ?? "");
+                }}
+              ></ha-selector>`
+            : html`<input
+                aria-label=${label}
+                list="entity-ids"
+                .value=${entity}
+                @change=${(event: Event) => this.updateEntity(key, "entity", (event.target as HTMLInputElement).value)}
+              />`
+        }
+      </label>
+      ${
+        entity
+          ? html`<label
+              >Attribute (optional)
+              <input
+                aria-label=${`${label} attribute`}
+                .value=${reference?.attribute ?? ""}
+                @change=${(event: Event) => this.updateEntity(key, "attribute", (event.target as HTMLInputElement).value)}
+              />
+            </label>`
+          : nothing
+      }
+    </div>`;
+  }
+
   render() {
     if (!this._config) return nothing;
     return html`
-      <div class="notice">
-        Stage 1 editor · entity selectors arrive in Stage 2
-      </div>
       <label
         >Card title<input
           .value=${this._config.title ?? "EV Garage"}
           @input=${(event: InputEvent) => this.updateField("title", (event.target as HTMLInputElement).value)}
       /></label>
+      <fieldset>
+        <legend>Home Assistant entities</legend>
+        <p>Assign the readings you have. Each one updates independently.</p>
+        ${(Object.keys(entityLabels) as EntityKey[]).map((key) => this.renderEntity(key))}
+        ${
+          customElements.get("ha-selector")
+            ? nothing
+            : html`<datalist id="entity-ids">
+                ${Object.keys(this.hass?.states ?? {})
+                  .sort()
+                  .map((id) => html`<option value=${id}></option>`)}
+              </datalist>`
+        }
+      </fieldset>
       <label
         >Vehicle name<input
           .value=${this._config.vehicle?.name ?? getVehicleProfile(this._config.vehicle?.profile).name}
@@ -90,12 +174,21 @@ export class EvGarageCardEditor extends LitElement {
       background: var(--card-background-color);
       font: inherit;
     }
-    .notice {
-      padding: 10px 12px;
-      color: var(--secondary-text-color);
+    fieldset {
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+      border: 1px solid var(--divider-color);
       border-radius: 8px;
-      background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+    }
+    fieldset p {
+      margin: 0;
+      color: var(--secondary-text-color);
       font-size: 12px;
+    }
+    .entity-fields {
+      display: grid;
+      gap: 8px;
     }
   `;
 }

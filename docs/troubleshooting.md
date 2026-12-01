@@ -12,4 +12,4 @@ The card pauses when hidden or off-screen and disables movement when the operati
 
 ## Home Assistant entities do not update the card
 
-That is expected in Stage 1. Dynamic entity integration begins only after visual acceptance.
+If the card remains at the Stage 1 sample value, check that the dashboard resource points to the Stage 2 bundle and only one EV Garage Card resource is installed. Refresh the frontend after replacing the bundle. In **Developer Tools → States**, verify the exact ID configured under `entities.vehicle_soc` and check that it reports a numeric 0–100 state. If the percent lives in an attribute, use the [attribute mapping](configuration.md).

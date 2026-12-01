@@ -14,7 +14,7 @@
 
 ## Stage 1 — Visual prototype
 
-**Status:** implementation complete; awaiting owner visual acceptance
+**Status:** complete. The owner accepted the reference-car visual revision.
 
 - Production custom element, original SVG/CSS scene, profiles, SOC, cables, sources and metrics implemented.
 - Standalone interactive simulator implemented with synthetic telemetry.
@@ -34,6 +34,11 @@
 - Targeted secret-pattern scan: no matches.
 - The Stage 1 preview tracks the built `dist/ev-garage-card.js` so HACS can download it from the default branch.
 
-## Gate
+## Stage 2 — Dynamic entity integration
 
-Do not begin Stage 2 until the owner accepts the Stage 1 visual direction or provides revision notes.
+- The local build uses Home Assistant state updates for individually configured readings. Sample telemetry is assigned by the standalone simulator.
+- Availability, location, entity attributes, configurable state handling, power attribution and pulse timing are implemented. The visual editor supports entity and attribute selection.
+- The browser regression exercises the bundled card, including dynamic SOC updates while the plug and power sensors are missing.
+- `npm run check` passed formatting, lint, type checking, 34 unit tests and both production builds. `npm run test:browser` passed 15 tests across desktop and mobile Chromium, with the mobile-only assertion skipped on desktop.
+- Home Assistant development standards revision: `5faed7071591717ad4d2f2be0f66c9c3aeb7682b`.
+- The Stage 3 pilot verifies the bundle against the owner's actual Home Assistant frontend and sensors.

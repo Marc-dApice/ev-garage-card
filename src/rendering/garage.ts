@@ -1,13 +1,14 @@
 import { svg } from "lit";
 import type { AttributionResult } from "../energy/attribution";
+import type { CardTelemetry } from "../entities/telemetry";
 import type { VehicleProfile } from "../profiles/types";
-import type { DemoTelemetry, EvGarageCardConfig } from "../types/config";
+import type { EvGarageCardConfig } from "../types/config";
 import { renderCharger } from "./charger";
 import { sourceIcon } from "./icons";
 import { getVehicleArtwork, renderVehicle, vehicleOrigin } from "./vehicle";
 
 interface GarageRenderOptions {
-  state: DemoTelemetry;
+  state: CardTelemetry;
   attribution: AttributionResult;
   config: EvGarageCardConfig;
   vehicleName: string;
@@ -19,24 +20,31 @@ const formatKw = (value: number): string => `${value.toFixed(1)} kW`;
 const source = (
   kind: "solar" | "battery" | "grid",
   label: string,
-  value: number,
+  value: number | null,
   y: number,
   path: string,
 ) => {
-  const duration = Math.max(0.55, 3.4 - Math.min(7, value) * 0.38);
+  const active = value !== null && value > 0;
+  const duration = Math.max(0.55, 3.4 - Math.min(7, value ?? 0) * 0.38);
   return svg`
-    <g class=${`energy-source source-${kind} ${value > 0 ? "is-active" : "is-inactive"}`} data-source=${kind}>
+    <g class=${`energy-source source-${kind} ${active ? "is-active" : "is-inactive"}`} data-source=${kind}>
       <g transform=${`translate(47 ${y})`}>${sourceIcon(kind)}</g>
       <text class="source-label" x="78" y=${y - 5}>${label}</text>
-      <text class="source-value" x="78" y=${y + 18}>${formatKw(value)}</text>
+      <text class="source-value" x="78" y=${y + 18}>${value === null ? "—" : formatKw(value)}</text>
       <path class="energy-cable-base" d=${path}></path>
       <path class="energy-cable-flow" d=${path} style=${`--flow-duration:${duration}s`}></path>
     </g>
   `;
 };
 
-const cableClass = (state: DemoTelemetry): string => {
-  if (!state.present || !state.pluggedIn) return "hidden";
+const cableClass = (state: CardTelemetry): string => {
+  if (
+    !state.present ||
+    state.presence !== "home" ||
+    state.pluggedIn !== true ||
+    state.conflict
+  )
+    return "hidden";
   return `state-${state.chargeState}`;
 };
 
@@ -61,15 +69,35 @@ export const renderGarage = ({
   const cablePath = `M519 106 C520 143 560 152 620 152 C705 152 ${absolutePortX - 9} ${absolutePortY - 52} ${absolutePortX} ${absolutePortY}`;
   const powerRatio =
     state.maxPowerKw > 0
-      ? Math.min(1, Math.max(0, state.chargingPowerKw / state.maxPowerKw))
+      ? Math.min(
+          1,
+          Math.max(0, (state.chargingPowerKw ?? 0) / state.maxPowerKw),
+        )
       : 0;
   const cableDuration = Math.max(0.6, 2.8 - powerRatio * 2);
   const showSources = config.appearance?.show_energy_sources !== false;
+  const { charger, solar, house, battery, grid } = state.energy;
+  const solarKw =
+    charger.value == null || solar.value == null || house.value == null
+      ? null
+      : attribution.solarKw;
+  const batteryKw =
+    charger.value == null || battery.value == null
+      ? null
+      : attribution.batteryKw;
+  const gridKw =
+    charger.value == null || grid.value == null ? null : attribution.gridKw;
+  const locationWarning =
+    state.presence === "stale"
+      ? "Vehicle location stale"
+      : state.presence === "unknown"
+        ? "Vehicle location unknown"
+        : undefined;
 
   return svg`
     <svg class="garage-scene" viewBox="0 0 1000 430" role="img" aria-labelledby="garage-title garage-desc">
       <title id="garage-title">${config.title ?? "EV Garage"}</title>
-      <desc id="garage-desc">${state.present ? `${vehicleName} is ${state.chargeState}` : "The vehicle is away"}.</desc>
+      <desc id="garage-desc">${locationWarning ?? (state.present ? `${vehicleName} is ${state.chargeState}` : "The vehicle is away")}.</desc>
       <defs>
         <linearGradient id="floor" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#0d141c"></stop>
@@ -140,11 +168,11 @@ export const renderGarage = ({
           showSources
             ? svg`
               <g class="energy-network" data-testid="energy-network">
-                ${source("solar", "Solar", attribution.solarKw, 93, "M144 93H205C229 93 230 112 257 112H488")}
-                ${source("battery", "Battery", attribution.batteryKw, 148, "M144 148H213C235 148 231 112 265 112H488")}
-                ${source("grid", "Grid", attribution.gridKw, 203, "M144 203H201C238 203 223 112 272 112H488")}
+                ${source("solar", "Solar", solarKw, 93, "M144 93H205C229 93 230 112 257 112H488")}
+                ${source("battery", "Battery", batteryKw, 148, "M144 148H213C235 148 231 112 265 112H488")}
+                ${source("grid", "Grid", gridKw, 203, "M144 203H201C238 203 223 112 272 112H488")}
                 ${
-                  attribution.unattributedKw > 0
+                  attribution.unattributedKw >= 0.05
                     ? svg`<text class="unattributed" x="34" y="233">${formatKw(attribution.unattributedKw)} unattributed</text>`
                     : ""
                 }
@@ -163,19 +191,26 @@ export const renderGarage = ({
                 chargeState: state.chargeState,
                 artwork,
                 port,
+                pulse: state.pulse,
               })
             : svg`
               <g class="empty-garage" data-testid="empty-garage">
-                <text x="560" y="235" text-anchor="middle">Vehicle away</text>
+                <text x="560" y="235" text-anchor="middle">${locationWarning ?? "Vehicle away"}</text>
                 <text class="empty-subtitle" x="560" y="258" text-anchor="middle">Garage is empty · metrics remain available</text>
               </g>
             `
         }
 
-        <g class=${`vehicle-cable ${cableClass(state)}`} data-testid="vehicle-cable">
+        <g class=${`vehicle-cable ${cableClass(state)} ${powerRatio > 0 ? "has-flow" : ""}`} data-testid="vehicle-cable">
           <path class="vehicle-cable-base" d=${cablePath}></path>
           <path class="vehicle-cable-flow" d=${cablePath} style=${`--cable-duration:${cableDuration}s`}></path>
         </g>
+
+        ${
+          state.conflict || (state.present && locationWarning)
+            ? svg`<text class="location-badge" data-testid="location-notice" x="25" y="381">${state.conflict ?? locationWarning}</text>`
+            : ""
+        }
 
         ${attribution.stale ? svg`<text class="stale-badge" x="25" y="402">STALE ENERGY DATA</text>` : ""}
       </g>

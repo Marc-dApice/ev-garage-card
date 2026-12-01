@@ -257,12 +257,13 @@ export const cardStyles = css`
     stroke-dasharray: 5 24;
   }
 
-  .vehicle-cable.state-charging .vehicle-cable-flow {
+  .vehicle-cable.state-charging.has-flow .vehicle-cable-flow {
     filter: url(#neon);
     animation: cable-flow var(--cable-duration, 1.1s) linear infinite;
   }
 
-  .vehicle-cable:not(.state-charging) .vehicle-cable-flow {
+  .vehicle-cable:not(.state-charging) .vehicle-cable-flow,
+  .vehicle-cable:not(.has-flow) .vehicle-cable-flow {
     display: none;
   }
 
@@ -417,6 +418,31 @@ export const cardStyles = css`
     filter: url(#neon);
   }
 
+  .soc-pulse-track {
+    overflow: hidden;
+  }
+
+  .soc-pulse {
+    fill: #fff;
+    opacity: 0;
+    animation: soc-pulse var(--soc-pulse-interval) linear infinite;
+  }
+
+  @keyframes soc-pulse {
+    0% {
+      transform: translateX(300px);
+      opacity: 0;
+    }
+    2% {
+      opacity: 0.75;
+    }
+    8%,
+    100% {
+      transform: translateX(-12px);
+      opacity: 0;
+    }
+  }
+
   .charge-port .port-glow {
     fill: currentColor;
     opacity: 0.28;
@@ -467,6 +493,11 @@ export const cardStyles = css`
     fill: #ffc064;
     font-size: 9px;
     letter-spacing: 1px;
+  }
+
+  .location-badge {
+    fill: #ffc064;
+    font-size: 13px;
   }
 
   .metrics {
@@ -564,13 +595,15 @@ export const cardStyles = css`
   }
 
   :host([data-motion-paused]) .energy-cable-flow,
-  :host([data-motion-paused]) .vehicle-cable-flow {
+  :host([data-motion-paused]) .vehicle-cable-flow,
+  :host([data-motion-paused]) .soc-pulse {
     animation-play-state: paused;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .energy-cable-flow,
-    .vehicle-cable-flow {
+    .vehicle-cable-flow,
+    .soc-pulse {
       animation: none !important;
     }
   }

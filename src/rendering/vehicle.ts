@@ -24,12 +24,13 @@ interface VehicleRenderOptions {
   chargeState: ChargeState;
   artwork: { image?: string; width: number; height: number };
   port: NormalizedPoint;
+  pulse?: { interval: number; estimated: boolean };
 }
 
 const statusLabel = (state: ChargeState): string => {
   const labels: Record<ChargeState, string> = {
     charging: "Charging",
-    idle: "Connected",
+    idle: "Idle",
     paused: "Paused",
     fault: "Fault",
     unknown: "Status unknown",
@@ -43,6 +44,7 @@ export const renderVehicle = ({
   chargeState,
   artwork,
   port,
+  pulse,
 }: VehicleRenderOptions) => {
   const geometry = socGeometry(soc ?? 0, 254, 300);
   const color = socColor(soc ?? 0);
@@ -108,6 +110,16 @@ export const renderVehicle = ({
                 stroke=${color}
               ></line>
             `
+        }
+        ${
+          pulse && soc !== null
+            ? svg`
+          <svg x="254" y="172" width="300" height="15" class="soc-pulse-track">
+            <title>${pulse.estimated ? "Estimated charging pulse" : "Charging pulse timed from battery power"}</title>
+            <rect class="soc-pulse" width="12" height="15" rx="6" style=${`--soc-pulse-interval:${pulse.interval}s`}></rect>
+          </svg>
+        `
+            : ""
         }
       </g>
 

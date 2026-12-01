@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import type { EvGarageCardEditor } from "../../src/editor/ev-garage-card-editor";
+import type { EvGarageCardConfig } from "../../src/types/config";
 
 test.beforeEach(async ({ page }) => {
   const errors: string[] = [];
@@ -99,4 +101,51 @@ test("mobile layout wraps metric tiles", async ({ page }, testInfo) => {
   expect(first).not.toBeNull();
   expect(third).not.toBeNull();
   expect(third!.y).toBeGreaterThan(first!.y);
+});
+
+test("the visual editor keeps advanced YAML options when changing SOC", async ({
+  page,
+}) => {
+  await page.goto("/demo/");
+  await page.evaluate(async () => {
+    await customElements.whenDefined("ev-garage-card-editor");
+    const editor = document.createElement(
+      "ev-garage-card-editor",
+    ) as EvGarageCardEditor;
+    editor.setConfig({
+      type: "custom:ev-garage-card",
+      entities: {
+        vehicle_soc: {
+          entity: "sensor.test_old",
+          attribute: "battery",
+          unit: "%",
+        },
+      },
+      energy: { grid_import_positive: false },
+      metrics: ["soc"],
+    });
+    editor.addEventListener("config-changed", (event) => {
+      const { config } = (event as CustomEvent<{ config: EvGarageCardConfig }>)
+        .detail;
+      editor.dataset.lastConfig = JSON.stringify(config);
+    });
+    document.body.append(editor);
+  });
+  const input = page.getByLabel("State of charge", { exact: true });
+  await input.fill("sensor.test_new");
+  await input.dispatchEvent("change");
+  const saved = await page
+    .locator("ev-garage-card-editor")
+    .getAttribute("data-last-config");
+  expect(JSON.parse(saved ?? "{}")).toMatchObject({
+    entities: {
+      vehicle_soc: {
+        entity: "sensor.test_new",
+        attribute: "battery",
+        unit: "%",
+      },
+    },
+    energy: { grid_import_positive: false },
+    metrics: ["soc"],
+  });
 });

@@ -26,11 +26,12 @@ export interface AttributionResult {
   stale: boolean;
 }
 
-const round = (value: number): number =>
-  Math.round((value + Number.EPSILON) * 1000) / 1000;
-
 export const toKilowatts = (measurement: PowerMeasurement): number => {
-  if (measurement.value == null || !Number.isFinite(measurement.value))
+  if (
+    measurement.stale ||
+    measurement.value == null ||
+    !Number.isFinite(measurement.value)
+  )
     return 0;
   return measurement.unit === "W"
     ? measurement.value / 1000
@@ -81,7 +82,10 @@ export const attributeEvEnergy = (
     input.houseLoadIncludesEv === false
       ? houseKw
       : Math.max(0, houseKw - chargerKw);
-  const solarAvailable = Math.max(0, solarKw - nonEvHouseKw);
+  const solarAvailable =
+    input.house.value == null || input.house.stale
+      ? 0
+      : Math.max(0, solarKw - nonEvHouseKw);
   const importedAvailable = batteryAvailable + gridAvailable;
   const importedAllocation = Math.min(chargerKw, importedAvailable);
   const batteryShare =
@@ -95,11 +99,11 @@ export const attributeEvEnergy = (
   const attributed = batteryKw + gridKw + solarContribution;
 
   return {
-    chargerKw: round(chargerKw),
-    solarKw: round(solarContribution),
-    batteryKw: round(batteryKw),
-    gridKw: round(gridKw),
-    unattributedKw: round(Math.max(0, chargerKw - attributed)),
+    chargerKw,
+    solarKw: solarContribution,
+    batteryKw,
+    gridKw,
+    unattributedKw: Math.max(0, chargerKw - attributed),
     stale: [
       input.charger,
       input.house,

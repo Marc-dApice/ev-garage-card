@@ -2,7 +2,7 @@
 
 EV Garage Card is a standalone, manufacturer-independent Home Assistant dashboard card that presents an EV, charger and attributed charging-energy sources in a premium bird's-eye garage view.
 
-> **Project status:** Public Stage 1 preview for dashboard testing. The card uses sample telemetry. Live Home Assistant entities and the full editor are planned for Stage 2.
+> **Project status:** The Stage 2 build reads live Home Assistant entities and is ready for an isolated pilot. The earlier public HACS preview shows sample data.
 
 ![Stage 1 desktop prototype](docs/screenshots/prototype-desktop.png)
 
@@ -29,7 +29,7 @@ Open `demo-dist/demo/index.html` in your browser. For live reloading while editi
 
 Add `https://github.com/Marc-dApice/ev-garage-card` to HACS as a custom **Dashboard** repository, download **EV Garage Card**, and add a Manual card with `type: custom:ev-garage-card` on a test dashboard. See the [installation guide](docs/installation.md) for resource setup and removal.
 
-## Planned Home Assistant configuration
+## Home Assistant configuration
 
 ```yaml
 type: custom:ev-garage-card
@@ -49,7 +49,7 @@ entities:
   charging_power: sensor.demo_ev_charge_power
 ```
 
-The entity names above are fictitious. Entity resolution is a Stage 2 deliverable and this example is not yet a pilot-installation claim.
+The entity names above are fictitious. Replace only the IDs you can verify in **Developer Tools → States**. Each reading updates independently, so the card can show SOC with only `vehicle_soc` configured. See [entity and attribute mappings](docs/configuration.md).
 
 ## Verification
 

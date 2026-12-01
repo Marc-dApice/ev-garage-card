@@ -1,10 +1,10 @@
 # Known issues
 
-1. The default vehicle is an edited cutout based on the owner's reference and is awaiting visual review in the card.
-2. Stage 1 uses simulated telemetry. `hass` entity resolution, attributes, staleness and location conflict handling are Stage 2 work.
-3. The visual editor contains identity and capacity fields only. Entity selectors and full schema editing are Stage 2 work.
+1. The owner accepted the default reference-derived vehicle artwork.
+2. Live entity updates and availability handling have synthetic browser coverage. The project's first test on Home Assistant is the Stage 3 pilot.
+3. The visual editor supports entity and attribute mapping. Advanced location, energy, and state settings use YAML.
 4. Browser tests run in a standalone shell, not the Home Assistant frontend. Sections, Masonry, Panel and companion-app claims require the Stage 3 pilot.
-5. Energy attribution is implemented and tested, but configuration for alternate sign conventions is not yet connected to the card schema.
+5. Energy attribution works from recent available readings. Sensors with different update intervals can produce temporary discrepancies.
 6. The proposed MIT licence is pending owner approval.
 7. The source demo template requires Vite. Open the generated `demo-dist/demo/index.html` for the offline preview.
 8. The HACS preview uses sample telemetry. An actual Home Assistant installation is pending owner testing.
