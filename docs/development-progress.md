@@ -42,3 +42,4 @@
 - `npm run check` passed formatting, lint, type checking, 34 unit tests and both production builds. `npm run test:browser` passed 15 tests across desktop and mobile Chromium, with the mobile-only assertion skipped on desktop.
 - Home Assistant development standards revision: `5faed7071591717ad4d2f2be0f66c9c3aeb7682b`.
 - The Stage 3 pilot verifies the bundle against the owner's actual Home Assistant frontend and sensors.
+- The owner authorized pushing the Stage 2 bundle to the default branch for the HACS pilot.

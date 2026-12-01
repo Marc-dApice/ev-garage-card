@@ -2,7 +2,7 @@
 
 EV Garage Card is a standalone, manufacturer-independent Home Assistant dashboard card that presents an EV, charger and attributed charging-energy sources in a premium bird's-eye garage view.
 
-> **Project status:** The Stage 2 build reads live Home Assistant entities and is ready for an isolated pilot. The earlier public HACS preview shows sample data.
+> **Project status:** The Stage 2 pilot build reads live Home Assistant entities and is available from the default branch in HACS.
 
 ![Stage 1 desktop prototype](docs/screenshots/prototype-desktop.png)
 

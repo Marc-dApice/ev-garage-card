@@ -7,4 +7,4 @@
 5. Energy attribution works from recent available readings. Sensors with different update intervals can produce temporary discrepancies.
 6. The proposed MIT licence is pending owner approval.
 7. The source demo template requires Vite. Open the generated `demo-dist/demo/index.html` for the offline preview.
-8. The HACS preview uses sample telemetry. An actual Home Assistant installation is pending owner testing.
+8. The earlier HACS build used sample telemetry. Redownload the pilot from the default branch to use your configured entities.
